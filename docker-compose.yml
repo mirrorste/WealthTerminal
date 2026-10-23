@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  wealth:
+    build: .
+    container_name: wealth-terminal
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=file:/app/data/wealth.db
+      # JWT_SECRET 必须自行生成强随机密钥，例如：
+      # node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set. Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"}
+      - NODE_ENV=production
+    volumes:
+      - wealth-data:/app/data
+      - wealth-backups:/app/backups
+
+volumes:
+  wealth-data:
+  wealth-backups:

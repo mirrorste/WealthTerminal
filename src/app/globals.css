@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #1E3A5F;
+  --color-primary-light: #2D5A8A;
+  --color-primary-faint: #E8F0F8;
+  --color-accent-teal: #0D8B9A;
+  --color-accent-purple: #6B5B95;
+  --color-accent-orange: #D4752A;
+  --color-accent-gray: #6B7280;
+  --color-rise: #D93026;
+  --color-fall: #1A8A5C;
+  --color-warning: #F59E0B;
+  --color-danger: #B91C1C;
+  --color-success: #0D8B9A;
+  --bg-page: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-divider: #E5E7EB;
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --text-inverse: #FFFFFF;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@layer utilities {
+  .text-rise { color: var(--color-rise); }
+  .text-fall { color: var(--color-fall); }
+  .bg-primary { background-color: var(--color-primary); }
+  .bg-page { background-color: var(--bg-page); }
+  .bg-card { background-color: var(--bg-card); }
+}

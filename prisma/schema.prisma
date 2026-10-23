@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CashAccount {
+  id            Int              @id @default(autoincrement())
+  name          String
+  accountType   String           @map("account_type")
+  currency      String           @default("CNY")
+  initialBalance Decimal         @default(0) @map("initial_balance")
+  deletedAt     DateTime?        @map("deleted_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  transactions  CashTransaction[]
+
+  @@map("cash_account")
+}
+
+model CashTransaction {
+  id                Int           @id @default(autoincrement())
+  accountId         Int           @map("account_id")
+  account           CashAccount   @relation(fields: [accountId], references: [id])
+  amount            Decimal
+  type              String
+  category          String
+  subCategory       String?       @map("sub_category")
+  transferRelatedId Int?          @map("transfer_related_id")
+  relatedTransaction CashTransaction? @relation("TransferPair", fields: [transferRelatedId], references: [id])
+  pairedTransactions CashTransaction[] @relation("TransferPair")
+  transactionDate   DateTime      @map("transaction_date")
+  description       String?
+  tags              String?
+  deletedAt         DateTime?     @map("deleted_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  @@map("cash_transaction")
+}
+
+model InvestmentItem {
+  id            Int                         @id @default(autoincrement())
+  code          String
+  name          String
+  type          String
+  assetClass    String                      @map("asset_class")
+  quantity      Decimal
+  costPrice     Decimal                     @map("cost_price")
+  manualOverride Boolean                    @default(false) @map("manual_override")
+  deletedAt     DateTime?                   @map("deleted_at")
+  createdAt     DateTime                    @default(now()) @map("created_at")
+  updatedAt     DateTime                    @updatedAt @map("updated_at")
+  netValueHistory InvestmentNetValueHistory[]
+
+  @@unique([code])
+  @@map("investment_item")
+}
+
+model InvestmentNetValueHistory {
+  id        Int            @id @default(autoincrement())
+  itemId    Int            @map("item_id")
+  item      InvestmentItem @relation(fields: [itemId], references: [id])
+  netValue  Decimal        @map("net_value")
+  valueDate DateTime       @map("value_date")
+  source    String         @default("manual")
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@unique([itemId, valueDate])
+  @@map("investment_net_value_history")
+}
+
+model InvestmentMarketPrice {
+  id        Int      @id @default(autoincrement())
+  code      String
+  name      String
+  price     Decimal
+  priceDate DateTime @map("price_date")
+  source    String   @default("akshare")
+  providerName String @default("akshare") @map("provider_name")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([code, priceDate])
+  @@map("investment_market_price")
+}
+
+model PhysicalAsset {
+  id          Int       @id @default(autoincrement())
+  name        String
+  assetType   String    @map("asset_type")
+  purchaseCost Decimal  @map("purchase_cost")
+  valuation   Decimal
+  description String?
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("physical_asset")
+}
+
+model Insurance {
+  id           Int       @id @default(autoincrement())
+  name         String
+  policyType   String    @map("policy_type")
+  coverage     Decimal
+  cashValue    Decimal   @map("cash_value")
+  premium      Decimal
+  nextDueDate  DateTime? @map("next_due_date")
+  policyNo     String?   @map("policy_no")
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("insurance")
+}
+
+model Liability {
+  id           Int       @id @default(autoincrement())
+  name         String
+  liabilityType String   @map("liability_type")
+  principal    Decimal
+  monthlyPayment Decimal @map("monthly_payment")
+  interestRate Decimal?  @map("interest_rate")
+  nextDueDate  DateTime? @map("next_due_date")
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("liability")
+}
+
+model AssetTargetConfig {
+  id        Int      @id @default(autoincrement())
+  assetClass String  @map("asset_class")
+  targetPercent Decimal @map("target_percent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("asset_target_config")
+}
+
+model ChangeHistory {
+  id        Int      @id @default(autoincrement())
+  tableName String   @map("table_name")
+  recordId  Int      @map("record_id")
+  action    String
+  oldValue  String?  @map("old_value")
+  newValue  String?  @map("new_value")
+  summary   String?
+  changedAt DateTime @default(now()) @map("changed_at")
+
+  @@map("change_history")
+}
